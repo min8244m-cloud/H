@@ -1,0 +1,3 @@
+Recovered from Zippy_Cut_Pro_0.26.1.apk / assets/recap/.
+The Android wrapper is preview-only and does not implement RecapNative.
+See README.md for GitHub Pages deployment and Android limitations.

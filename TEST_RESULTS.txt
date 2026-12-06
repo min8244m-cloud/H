@@ -1,0 +1,12 @@
+ZIPPY CUT PRO / NARA TTS CHECKPOINT
+
+PASS: all docs/*.js files pass node --check
+PASS: inline JavaScript in docs/index.html passes node --check
+PASS: local HTML asset references were previously verified
+PASS: AndroidManifest.xml parses as XML
+PASS: Android assets/www synchronized from docs
+ADDED: Nara TTS WAV export bridge and UI action
+NOT RUN: Android Gradle/APK build (no wrapper / SDK configured)
+NOT RUN: on-device Nara voice playback and WAV synthesis
+NOT COMPLETE: automatic WAV insertion into video timeline / FFmpeg final mux
+NOT DEPLOYED: GitHub Pages

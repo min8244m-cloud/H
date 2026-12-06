@@ -1,0 +1,16 @@
+Zippy Cut Pro Nara TTS v3 — local checks
+Date: 2026-12-06
+
+PASS: all docs/*.js passed Node.js syntax validation
+PASS: main inline JavaScript passed Node.js syntax validation
+PASS: Nara text chunking regression test
+PASS: PCM WAV concatenation regression test (RIFF/WAVE size and sample sequence)
+PASS: AndroidManifest.xml parses as valid XML
+PASS: Android WebView index.html matches docs/index.html byte-for-byte
+PASS: 20 static local HTML asset references resolve
+
+NOT RUN:
+- Android Gradle build: no Gradle executable/wrapper or Android SDK is installed in this environment.
+- Device test: no Android device/ADB connection is available.
+- Nara engine synthesis: requires installing/running com.nara.tts on an Android device.
+- FFmpeg video voice-over mixing: the recovered app does not yet contain a functioning native media bridge; standalone Nara WAV export is implemented, not final-video mixing.
