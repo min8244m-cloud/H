@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b16">
+<title>Zippy Cut Pro — ဗီဒီယို Recap (Browser)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script src="recap_web.js" defer></script>
+<style>
+  :root{
+    --bg:#07130e;
+    --card:#10261c;
+    --card-2:#0c1e16;
+    --gold-1:#fbe6a2;
+    --gold-2:#e9b949;
+    --gold-3:#b8862b;
+    --text:#f4f0df;
+    --muted:#b9c4b2;
+    --border:#2a4a38;
+    --danger:#ff9a8a;
+    --ok:#9fe8b1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans Myanmar","Pyidaungsu",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:14px 14px 48px}
+  a{color:var(--gold-1)}
+  .back{
+    display:inline-block;text-decoration:none;font-weight:700;
+    padding:8px 4px;margin-bottom:6px;
+  }
+  h1{
+    font-size:1.45rem;margin:2px 0 2px;line-height:1.35;
+    background:linear-gradient(90deg,var(--gold-1),var(--gold-2),var(--gold-3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    margin:0 0 14px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:1.05rem;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:.85rem;margin:2px 0 10px}
+  .hint code{
+    background:var(--card-2);border:1px solid var(--border);
+    border-radius:6px;padding:0 5px;font-size:.82em;color:var(--gold-1);
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  label.field{display:block;margin:12px 0 4px;font-weight:600}
+  label.field .en{color:var(--muted);font-weight:400;font-size:.8rem}
+  input[type="text"],input[type="number"],textarea,select{
+    width:100%;background:var(--card-2);color:var(--text);
+    border:1px solid var(--border);border-radius:10px;
+    padding:10px 12px;font:inherit;font-size:1rem;
+  }
+  textarea{min-height:150px;resize:vertical;line-height:1.6}
+  input[type="file"]{width:100%;font:inherit;font-size:.92rem;color:var(--muted);padding:6px 0}
+  input[type="range"]{width:100%;accent-color:var(--gold-2);height:32px}
+  input[type="color"]{
+    width:56px;height:40px;border:1px solid var(--border);
+    border-radius:10px;background:var(--card-2);padding:3px;vertical-align:middle;
+  }
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>.grow{flex:1 1 140px;min-width:0}
+  .check{display:flex;align-items:center;gap:10px;margin:12px 0 4px;cursor:pointer}
+  .check input{width:22px;height:22px;accent-color:var(--gold-2);flex:0 0 auto}
+  .dropzone{
+    border:2px dashed var(--border);border-radius:14px;
+    padding:18px 14px;text-align:center;cursor:pointer;
+    background:var(--card-2);transition:border-color .15s,background .15s;
+  }
+  .dropzone.drag{border-color:var(--gold-2);background:#14301f}
+  .dropzone .big{font-size:1.05rem;font-weight:700}
+  .dropzone .small{color:var(--muted);font-size:.85rem}
+  .preview-wrap{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:#000}
+  .preview-wrap video{width:100%;height:auto;display:block;background:#000}
+  #subtitleOverlay{
+    position:absolute;left:4%;right:4%;bottom:7%;
+    text-align:center;pointer-events:none;
+    font-weight:700;line-height:1.4;color:#fff;
+    text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);
+    white-space:pre-wrap;word-break:break-word;
+    display:none;
+  }
+  #subtitleOverlay span{
+    display:inline-block;padding:2px 10px;border-radius:8px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  .meta{color:var(--muted);font-size:.88rem;margin-top:8px;min-height:1.2em}
+  .lines{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .line-row{
+    display:flex;gap:8px;align-items:center;
+    background:var(--card-2);border:1px solid var(--border);
+    border-radius:10px;padding:8px 10px;
+  }
+  .line-row .txt{flex:1 1 auto;min-width:0;word-break:break-word;font-size:.94rem}
+  .line-row .times{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .line-row input[type="number"]{width:64px;padding:6px 6px;font-size:.88rem;text-align:center}
+  .line-row .dash{color:var(--muted)}
+  .btn{
+    display:inline-block;border:0;cursor:pointer;text-decoration:none;text-align:center;
+    font:inherit;font-weight:700;border-radius:12px;padding:13px 18px;
+    color:#241a02;background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 55%,var(--gold-3));
+    box-shadow:0 4px 14px rgba(233,185,73,.25);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.secondary{
+    background:var(--card-2);color:var(--gold-1);
+    border:1px solid var(--gold-3);box-shadow:none;
+  }
+  .btn.danger{background:#4a1d16;color:var(--danger);border:1px solid #7a3226;box-shadow:none}
+  .btn.block{display:block;width:100%}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .actions .btn{flex:1 1 160px}
+  .progress-wrap{display:none;margin-top:14px}
+  .progress-track{
+    height:14px;border-radius:99px;background:var(--card-2);
+    border:1px solid var(--border);overflow:hidden;
+  }
+  #progressBar{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--gold-1),var(--gold-2),var(--gold-3));
+    transition:width .2s linear;
+  }
+  #progressText{color:var(--muted);font-size:.88rem;margin-top:6px}
+  #statusMsg{display:none;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.95rem}
+  #statusMsg.error{display:block;background:#3a1712;border:1px solid #7a3226;color:#ffd9d2}
+  #statusMsg.ok{display:block;background:#12351f;border:1px solid #2c6b42;color:#d8f5df}
+  #statusMsg.info{display:block;background:var(--card);border:1px solid var(--border);color:var(--text)}
+  #resultSection{display:none}
+  #resultVideo{width:100%;height:auto;display:block;border-radius:14px;background:#000;margin-top:10px}
+  .val{color:var(--gold-1);font-weight:700}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Zippy Cut Pro</a>
+  <h1>ဗီဒီယို Recap ပြုလုပ်ရန်</h1>
+  <p class="sub">Browser ထဲမှာပဲ တိုက်ရိုက် recap ဗီဒီယို ထုတ်နိုင်ပါတယ်။ ဖိုင်တွေ server ပေါ် မတင်ပါ — သင့်ဖုန်းထဲမှာပဲ လုပ်ဆောင်ပါတယ်။ <span lang="en">(Make a recap video right in your browser — files never leave your phone.)</span></p>
+
+  <div id="statusMsg" role="status" aria-live="polite"></div>
+
+  <!-- 1. Video -->
+  <section class="card">
+    <h2>၁။ ဗီဒီယို ရွေးပါ</h2>
+    <p class="hint">Choose a video file</p>
+    <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="ဗီဒီယို ဖိုင် ရွေးရန်">
+      <div class="big">🎬 ဗီဒီယို ဖိုင် ရွေးရန် နှိပ်ပါ</div>
+      <div class="small">သို့မဟုတ် ဖိုင်ကို ဒီနေရာသို့ ဆွဲချပါ (tap or drag &amp; drop)</div>
+    </div>
+    <input id="videoFile" class="sr-only" type="file" accept="video/*">
+    <div class="preview-wrap" id="previewWrap" hidden>
+      <video id="preview" controls playsinline preload="metadata"></video>
+      <div id="subtitleOverlay" aria-hidden="true"><span id="subtitleOverlayText"></span></div>
+    </div>
+    <div class="meta" id="videoMeta"></div>
+    <div class="row">
+      <div class="grow">
+        <label class="field" for="trimStart">စတင်ချိန် (စက္ကန့်) <span class="en">Trim start (sec)</span></label>
+        <input id="trimStart" type="number" min="0" step="0.1" value="0" inputmode="decimal">
+      </div>
+      <div class="grow">
+        <label class="field" for="trimEnd">ပြီးဆုံးချိန် (စက္ကန့်) <span class="en">Trim end (sec)</span></label>
+        <input id="trimEnd" type="number" min="0" step="0.1" value="" placeholder="အဆုံးထိ" inputmode="decimal">
+      </div>
+    </div>
+    <p class="hint">ဖြတ်တောက်လိုမှသာ ပြောင်းပါ။ ပြီးဆုံးချိန် ဗလာထားလျှင် ဗီဒီယို အဆုံးထိ ယူပါမည်။</p>
+  </section>
+
+  <!-- 2. Script -->
+  <section class="card">
+    <h2>၂။ စာတန်းထိုး / ပြောမည့်စာ ရေးပါ</h2>
+    <p class="hint">Narration script — one subtitle line per row</p>
+    <label class="field" for="scriptInput">စာသား <span class="en">Script</span></label>
+    <textarea id="scriptInput" placeholder="တစ်ကြောင်းလျှင် စာတန်းတစ်ခု ရေးပါ…&#10;ဥပမာ —&#10;[00:00-00:04] ဒီနေ့ ဇာတ်လမ်းကတော့…&#10;နောက်တစ်ကြောင်း အချိန်မပါလည်း ရပါတယ်" spellcheck="false"></textarea>
+    <p class="hint">
+      အချိန် သတ်မှတ်လိုလျှင် <code>[mm:ss-mm:ss] စာသား</code> သို့မဟုတ် <code>[mm:ss] စာသား</code> ပုံစံ ရေးနိုင်ပါတယ်။
+      အချိန်မပါသော ကြောင်းများကို ဗီဒီယို အချိန်အတွင်း အညီအမျှ ခွဲဝေ ပေးပါမည်။
+    </p>
+    <div class="meta" id="lineCount"></div>
+    <div class="lines" id="linesList"></div>
+    <div class="actions">
+      <button type="button" class="btn secondary" id="srtBtn">⬇ .srt စာတန်းဖိုင် ဒေါင်းလုဒ် <span lang="en">(Download .srt)</span></button>
+    </div>
+  </section>
+
+  <!-- 3. Style -->
+  <section class="card">
+    <h2>၃။ စာတန်း ပုံစံ</h2>
+    <p class="hint">Subtitle style — preview updates live on the video above</p>
+    <label class="field" for="fontSize">စာလုံး အရွယ်အစား <span class="en">Font size</span> — <span class="val" id="fontSizeVal">32</span></label>
+    <input id="fontSize" type="range" min="16" max="64" step="1" value="32">
+    <div class="row">
+      <div class="grow">
+        <label class="field" for="subPosition">နေရာ <span class="en">Position</span></label>
+        <select id="subPosition">
+          <option value="bottom" selected>အောက်ဘက် (Bottom)</option>
+          <option value="top">အပေါ်ဘက် (Top)</option>
+        </select>
+      </div>
+      <div class="grow">
+        <label class="field" for="subColor">စာလုံး အရောင် <span class="en">Text colour</span></label>
+        <input id="subColor" type="color" value="#ffffff">
+      </div>
+    </div>
+    <label class="check" for="subBgToggle">
+      <input id="subBgToggle" type="checkbox" checked>
+      <span>စာတန်းနောက်ခံ အမည်းရောင် ထည့်ရန် <span class="en" style="color:var(--muted);font-size:.85rem">(Background box)</span></span>
+    </label>
+    <label class="field" for="subBgOpacity">နောက်ခံ အမှောင် ပမာဏ <span class="en">Background opacity</span> — <span class="val" id="subBgOpacityVal">55%</span></label>
+    <input id="subBgOpacity" type="range" min="0" max="95" step="5" value="55">
+  </section>
+
+  <!-- 4. Audio -->
+  <section class="card">
+    <h2>၄။ အသံ (မထည့်လည်း ရပါတယ်)</h2>
+    <p class="hint">Optional narration &amp; background music</p>
+
+    <label class="field" for="narrationFile">ပြောသံ ဖိုင် <span class="en">Narration audio (your voice / TTS)</span></label>
+    <input id="narrationFile" type="file" accept="audio/*">
+    <div class="meta" id="narrationMeta"></div>
+    <label class="field" for="narrationVolume">ပြောသံ အကျယ်အတိုး <span class="en">Narration volume</span> — <span class="val" id="narrationVolumeVal">100%</span></label>
+    <input id="narrationVolume" type="range" min="0" max="150" step="5" value="100">
+    <label class="check" for="muteOriginal">
+      <input id="muteOriginal" type="checkbox">
+      <span>ဗီဒီယို မူရင်းအသံ ပိတ်ရန် <span class="en" style="color:var(--muted);font-size:.85rem">(Mute original audio)</span></span>
+    </label>
+
+    <label class="field" for="musicFile">နောက်ခံ တေးဂီတ <span class="en">Background music</span></label>
+    <input id="musicFile" type="file" accept="audio/*">
+    <div class="meta" id="musicMeta"></div>
+    <label class="field" for="musicVolume">တေးဂီတ အကျယ်အတိုး <span class="en">Music volume</span> — <span class="val" id="musicVolumeVal">25%</span></label>
+    <input id="musicVolume" type="range" min="0" max="100" step="5" value="25">
+
+    <audio id="narrationAudio" preload="auto" hidden></audio>
+    <audio id="musicAudio" preload="auto" loop hidden></audio>
+  </section>
+
+  <!-- 5. Export -->
+  <section class="card">
+    <h2>၅။ ဗီဒီယို ထုတ်ရန်</h2>
+    <p class="hint">
+      Export — ထုတ်လုပ်မှုသည် ဗီဒီယို အရှည်အတိုင်း အချိန်အမှန် (real-time) ကြာပါမည်။
+      ထုတ်နေစဉ် ဒီ tab ကို ဖွင့်ထားပြီး ဖုန်း screen မပိတ်ပါနှင့်။
+    </p>
+    <div class="actions">
+      <button type="button" class="btn" id="exportBtn">🎞 Recap ဗီဒီယို ထုတ်မည် <span lang="en">(Export)</span></button>
+      <button type="button" class="btn danger" id="cancelBtn" hidden>✕ ရပ်မည် <span lang="en">(Cancel)</span></button>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <div id="progressText">0%</div>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section class="card" id="resultSection">
+    <h2>✅ ပြီးပါပြီ</h2>
+    <p class="hint">Your recap video is ready</p>
+    <video id="resultVideo" controls playsinline></video>
+    <div class="meta" id="resultMeta"></div>
+    <div class="actions">
+      <a class="btn" id="downloadLink" href="#" download="recap.mp4">⬇ ဗီဒီယို ဒေါင်းလုဒ် <span lang="en">(Download video)</span></a>
+    </div>
+  </section>
+</div>
+</body>
+</html>

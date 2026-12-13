@@ -5,6 +5,13 @@
 <meta name="theme-color" content="#090b16">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Zippy Cut Pro — Modern Video Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.webp">
+<link rel="apple-touch-icon" href="logo.webp">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Zippy Cut Pro — မြန်မာ recap video editor">
 <style>
 /* Zippy_Recap 0.3.0 — 💬 one chat screen (Zippy_Cut style): ☰ projects · chat with live cards · ✏️ editor mode · 🎬 render in the chat.
    Dark green + gold. */
@@ -1005,6 +1012,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <script src="dhamma_core.js"></script>
 <script src="dhamma_spec.js"></script>
 <script src="book_core.js"></script>
+<script src="recap_bridge.js"></script>
 <script>
 (function () {
 'use strict';
@@ -2039,8 +2047,8 @@ function edLayers() {
   const rows = [];
   if (d.spectrum !== 'none') rows.push(row({ t: 'sp' }, '🎧', esc(dhSpName(d.spectrum)), 'အသံလှိုင်း · ✋ ဆွဲ · ⤡ ချဲ့', true));
   dhTexts(d).slice().reverse().forEach(L => { const txt = String(L.t || '').trim() || String(L.sub || '').trim(); if (L.k !== 'main' || txt) rows.push(row({ t: 'tx', k: L.k }, '📝', esc((txt || 'စာ').slice(0, 30)), L.k === 'main' ? 'ခေါင်းစဉ်' : 'စာ', true)); });
-  d.sts.map((o, i) => [o, i]).reverse().forEach(([o, i]) => rows.push(row({ t: 'st', i }, `<img src="dhamma/th/st_${esc(o.k)}.webp" alt="">`, esc(dhStName(o.k)), 'Sticker · ✋ ဆွဲ · ⤡ ချဲ့', true)));
-  d.ovs.slice().reverse().forEach(k => rows.push(row({ t: 'ov', k }, `<img src="dhamma/th/${esc(k)}.webp" alt="">`, esc(dhOvName(k)), `Overlay · ${Math.round(dhOvLv(d, k) * 100)}%${dhOvC(d, k) ? ` · <i class="cpDot" style="background:${dhOvC(d, k)}"></i>` : ''}`, true)));
+  d.sts.map((o, i) => [o, i]).reverse().forEach(([o, i]) => rows.push(row({ t: 'st', i }, `<img src="st_${esc(o.k)}.webp" alt="">`, esc(dhStName(o.k)), 'Sticker · ✋ ဆွဲ · ⤡ ချဲ့', true)));
+  d.ovs.slice().reverse().forEach(k => rows.push(row({ t: 'ov', k }, `<img src="${esc(k)}.webp" alt="">`, esc(dhOvName(k)), `Overlay · ${Math.round(dhOvLv(d, k) * 100)}%${dhOvC(d, k) ? ` · <i class="cpDot" style="background:${dhOvC(d, k)}"></i>` : ''}`, true)));
   rows.push(d.music ? row({ t: 'mu' }, '🎵', esc(String(d.music.name).slice(0, 30)), `နောက်ခံတီးလုံး · ${Math.round((d.music.vol || 0) * 100)}%`, true)
     : `<div class="edL edAdd" data-ed="music"><span class="edLi">🎵</span><span class="edLn"><b>နောက်ခံတီးလုံး ထည့်မယ်</b><small>ဖုန်းထဲက သီချင်း / တီးလုံး · အသံ နိမ့်နိမ့်</small></span><i>➕</i></div>`);
   rows.push(row({ t: 'bg' }, '🎬', `Video / ပုံ ${d.clips.length} ခု`, 'နောက်ခံ · ' + (d.clips.some(c => c.img) ? '🖼 ပုံပါ' : 'Flow video'), false));
@@ -2216,7 +2224,7 @@ const dhOvOrder = P => { const all = DH.OVERLAYS.filter(o => o[0] !== 'none'); i
 function dhOvSheet(P) {
   const d = dhState(P); let sel = d.ovs.slice();
   const body = () => `<div class="small mute dhOvHint">✓ ${sel.length}/${OV_MAX} · ${sel.length ? esc(sel.map(dhOvName).join(' + ')) : 'နှိပ်ပြီး ရွေးပါ (၃ မျိုးထိ)'}</div>
-    <div class="dhOvG">${dhOvOrder(P).map(([k, l]) => { const n = sel.indexOf(k); return `<button type="button" class="dhOvI${n >= 0 ? ' on' : ''}" data-ov="${k}">${n >= 0 ? `<em>${n + 1}</em>` : ''}<img src="dhamma/th/${k}.webp" alt="" loading="lazy"><b>${esc(l)}</b></button>`; }).join('')}</div>`;
+    <div class="dhOvG">${dhOvOrder(P).map(([k, l]) => { const n = sel.indexOf(k); return `<button type="button" class="dhOvI${n >= 0 ? ' on' : ''}" data-ov="${k}">${n >= 0 ? `<em>${n + 1}</em>` : ''}<img src="${k}.webp" alt="" loading="lazy"><b>${esc(l)}</b></button>`; }).join('')}</div>`;
   const done = () => { d.ovs = sel.slice(0, OV_MAX); d.overlay = d.ovs[0] || 'none'; save(); updateLive(); toast('✨ ' + dhOvNames(d)); };
   sheet(`✨ Overlay — ${DH.OVERLAYS.length - 1} မျိုး`, body(), [{ label: '✕ မပါ', fn: () => { sel = []; done(); } }, { label: '✓ ပြီးပြီ', gold: true, fn: done }]);
   const B = $('shBody'), keep = B.scrollTop;
@@ -2227,7 +2235,7 @@ function dhOvSheet(P) {
 /* 🏷 0.23.0 stickers: 💿 📖 📚 🔴 👍 🔔 ➕ — tap = on the picture (then ✋ move · ⤡ size) */
 function dhStSheet(P) {
   const d = dhState(P);
-  sheet('🏷 Sticker — ✋ ဆွဲ · ⤡ ချဲ့ လို့ရ', `<div class="dhOvG dhStG">${DH.STICKERS.map(([k, l]) => `<button type="button" class="dhOvI" data-stk="${k}"><img src="dhamma/th/st_${k}.webp" alt="" loading="lazy"><b>${esc(l)}</b></button>`).join('')}</div>`, [{ label: 'ပိတ်' }]);
+  sheet('🏷 Sticker — ✋ ဆွဲ · ⤡ ချဲ့ လို့ရ', `<div class="dhOvG dhStG">${DH.STICKERS.map(([k, l]) => `<button type="button" class="dhOvI" data-stk="${k}"><img src="st_${k}.webp" alt="" loading="lazy"><b>${esc(l)}</b></button>`).join('')}</div>`, [{ label: 'ပိတ်' }]);
   $('shBody').onclick = e => { const b = e.target.closest('[data-stk]'); if (!b) return; const S0 = DH.STICKERS.find(x => x[0] === b.dataset.stk);
     if (d.sts.length >= 6) { toast('🏷 ၆ ခုထိပဲ'); return; }
     d.sts.push({ k: S0[0], cx: S0[2], cy: S0[3], s: S0[4], lv: 1 }); save(); closeSheet(); ED.sel = { t: 'st', i: d.sts.length - 1 }; if (edOpen()) edRefresh(); dhPreview(P); toast('🏷 ' + S0[1]); };
@@ -5846,5 +5854,11 @@ function mockBuild(plan) {
 </script>
 <script src="ve_core.js"></script>
 <script src="video_editor.js"></script>
+<a href="recap.html" id="recapWebBtn" style="position:fixed;right:14px;bottom:86px;z-index:9999;background:linear-gradient(135deg,#fbe6a2,#e9b949 48%,#b8862b);color:#1f1600;font:700 14px/1 "Noto Sans Myanmar",system-ui,sans-serif;padding:12px 16px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px #0009">🎬 Recap (Web)</a>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>
